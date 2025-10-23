@@ -366,6 +366,23 @@ describe('app dir - basic', () => {
       next.on('stderr', (err) => {
         stderr.push(err)
       })
+
+      const html = await next.render('/index')
+      expect(html).toContain('hello from app/index')
+
+      expect(
+        stderr.some((err) => 
+          err.includes('clientModules') || 
+          err.includes('clientReferenceManifest')
+        )
+      ).toBe(false)
+    })
+
+    it('should serve nested /index as separate page', async () => {
+      const stderr = []
+      next.on('stderr', (err) => {
+        stderr.push(err)
+      })
       const html = await next.render('/dashboard/index')
       expect(html).toContain('hello from app/dashboard/index')
       expect(stderr.some((err) => err.includes('Invalid hook call'))).toBe(
